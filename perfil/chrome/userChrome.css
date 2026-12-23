@@ -1,0 +1,249 @@
+/* Sankara Browser: forma da interface. As cores vêm da extensão Sankara Temas;
+   os valores depois da vírgula são o Savana, usado até ela carregar.
+   Regra: nunca esconder avisos de segurança ou de atualização. */
+
+:root {
+  --sk-janela: var(--lwt-accent-color, #2c2725);
+  --sk-campo: var(--toolbar-field-background-color, #3d3633);
+  --sk-aba: var(--panel-border-color, #4f4641);
+  --sk-pagina: var(--newtab-background-color, #1b1817);
+  --sk-texto: var(--toolbar-text-color, #f4efe9);
+  --sk-texto2: var(--lwt-text-color, #c3b9b0);
+  --sk-destaque: var(--lwt-toolbar-field-highlight, #e6b843);
+  --sk-sobre: var(--lwt-toolbar-field-highlight-text, #1b1817);
+}
+#main-window:not([lwtheme]) {
+  --sk-janela: #2c2725; --sk-campo: #3d3633; --sk-aba: #4f4641; --sk-pagina: #1b1817;
+  --sk-texto: #f4efe9; --sk-texto2: #c3b9b0; --sk-destaque: #e6b843; --sk-sobre: #1b1817;
+  --toolbar-field-background-color: #3d3633 !important;
+  --toolbar-text-color: #f4efe9 !important;
+  --panel-background-color: #3d3633 !important;
+  --tab-background-color-selected: #4f4641 !important;
+  --toolbar-field-background-color-focus: #1b1817 !important;
+}
+
+/* ── Medidas ─────────────────────────────────────────────────── */
+#main-window {
+  --urlbar-height: 32px !important;
+  --urlbar-border-radius: 9px !important;
+  --urlbar-inner-border-radius: 6px !important;
+  --urlbarview-border-radius: 9px !important;
+  --urlbar-container-min-width: 260px !important;
+  --toolbarbutton-border-radius: 8px !important;
+  --tab-border-radius: 8px !important;
+  --tab-min-height: 31px !important;
+  --tab-margin-block: 0px !important;
+  --window-min-width: 440px !important;
+  --focus-outline-color: var(--sk-destaque) !important;
+  --link-color: var(--sk-destaque) !important;
+  --color-accent-primary: var(--sk-destaque) !important;
+  --button-text-color-primary: var(--sk-sobre) !important;
+  --button-text-color-primary-hover: var(--sk-sobre) !important;
+  --chrome-content-separator-color: transparent !important;
+
+  /* Largura do campo: nunca menor que 260 px */
+  --sk-largura: clamp(260px, max(43.4vw, min(300px, 100vw - 320px)), 620px);
+  /* Espaço ocupado à esquerda do campo, para centralizá-lo na janela */
+  --sk-esquerda: 110px;
+  &[customtitlebar] { --sk-esquerda: 176px; }
+}
+
+/* Fundo liso, também com a janela sem foco */
+#main-window > body, #navigator-toolbox, #nav-bar, #TabsToolbar {
+  background: var(--sk-janela) !important;
+  border: none !important;
+}
+:root[customtitlebar] .browser-titlebar:-moz-window-inactive { opacity: 1 !important; }
+
+/* ── Duas linhas: endereço em cima, abas embaixo ─────────────── */
+#navigator-toolbox { display: flex !important; flex-direction: column !important; }
+#toolbar-menubar { order: 0; }
+#nav-bar { order: 1; height: 52px !important; padding: 0 8px !important; margin: 0 !important; box-shadow: none !important; }
+#TabsToolbar { order: 2; height: 38px !important; min-height: 38px !important; padding: 0 8px 6px !important; box-sizing: border-box !important; }
+#PersonalToolbar { order: 3; }
+/* Avisos e perguntas: entre as abas e a página */
+#notifications-toolbar { order: 4; }
+#nav-bar > *, #nav-bar-customization-target > * { align-self: center !important; }
+:root[customtitlebar] #nav-bar { -moz-window-dragging: drag; }
+
+/* ── Botões da janela: um conjunto só, na linha de cima ──────── */
+:is(#TabsToolbar, #toolbar-menubar) > :is(.titlebar-buttonbox-container, .titlebar-spacer),
+#nav-bar > .titlebar-spacer { display: none !important; }
+:root[customtitlebar]:not([inFullscreen]) #nav-bar > .titlebar-buttonbox-container {
+  display: flex !important; visibility: visible !important; order: -1 !important; align-items: center;
+  margin: 0 10px 0 4px;
+}
+:root[customtitlebar] #nav-bar .titlebar-buttonbox { appearance: none !important; display: flex; gap: 8px; }
+#nav-bar .titlebar-button {
+  appearance: none !important; width: 12px !important; height: 12px !important; min-width: 0 !important;
+  padding: 0 !important; margin: 0 !important; border-radius: 50% !important; border: none !important;
+  > .toolbarbutton-icon { display: none !important; }
+  &:hover { filter: brightness(1.15); }
+  &:-moz-window-inactive:not(:hover) { background: var(--sk-aba) !important; }
+}
+#nav-bar .titlebar-close { background: #ec6a5e !important; order: 1 !important; }
+#nav-bar .titlebar-min { background: #f4bf4f !important; order: 2 !important; }
+#nav-bar :is(.titlebar-max, .titlebar-restore) { background: #61c554 !important; order: 3 !important; }
+
+/* ── Botões da barra ─────────────────────────────────────────── */
+#nav-bar .toolbarbutton-1 {
+  --toolbarbutton-inner-padding: 8px;
+  padding: 0 1px !important; margin: 0 !important; color: var(--sk-texto) !important; fill: var(--sk-texto) !important;
+}
+#back-button, #forward-button { > .toolbarbutton-icon { border: none !important; background-color: transparent; } }
+#nav-bar .toolbarbutton-1[disabled] { opacity: .45 !important; }
+#back-button { list-style-image: url("icones/voltar.svg") !important; }
+#forward-button { list-style-image: url("icones/avancar.svg") !important; }
+#sidebar-button { list-style-image: url("icones/lateral.svg") !important; }
+#new-tab-button { list-style-image: url("icones/mais.svg") !important; order: 3; }
+#PanelUI-menu-button { list-style-image: url("icones/menu.svg") !important; }
+#PanelUI-button { border: none !important; margin: 0 !important; padding: 0 !important; }
+/* A paleta fica por último no código (some primeiro), mas aparece antes do "+" */
+#temas_sankara_browser-browser-action { order: 2; }
+#downloads-button, #ublock0_raymondhill_net-browser-action, #addon_darkreader_org-browser-action { order: 1; }
+#nav-bar-overflow-button { order: 4; }
+
+/* Bloqueador, páginas escuras e paleta com o traço dos outros ícones */
+#ublock0_raymondhill_net-browser-action .toolbarbutton-icon,
+#addon_darkreader_org-browser-action .toolbarbutton-icon,
+#temas_sankara_browser-browser-action .toolbarbutton-icon {
+  -moz-context-properties: fill !important;
+}
+#ublock0_raymondhill_net-browser-action {
+  .unified-extensions-item-action-button {
+    list-style-image: url("icones/escudo.svg") !important;
+    /* Desligado no site atual: escudo apagado */
+    &[style*="-off"] .toolbarbutton-icon { fill: var(--sk-texto2) !important; opacity: .6; }
+  }
+  .toolbarbutton-icon { fill: var(--sk-destaque) !important; }
+  .toolbarbutton-badge { display: none !important; }
+}
+#addon_darkreader_org-browser-action {
+  .unified-extensions-item-action-button {
+    list-style-image: url("icones/lua.svg") !important;
+    /* Desligado no site atual ou em todos: lua apagada */
+    &[style*="inactive"] .toolbarbutton-icon { fill: var(--sk-texto2) !important; opacity: .6; }
+  }
+  .toolbarbutton-icon { fill: var(--sk-texto) !important; }
+  .toolbarbutton-badge { display: none !important; }
+}
+#temas_sankara_browser-browser-action {
+  .unified-extensions-item-action-button {
+    list-style-image: url("icones/paleta.svg") !important;
+  }
+  .toolbarbutton-icon { fill: var(--sk-texto) !important; }
+  &[open] .toolbarbutton-icon, [open] .toolbarbutton-icon { fill: var(--sk-destaque) !important; }
+}
+
+/* ── Campo de endereço ───────────────────────────────────────── */
+#urlbar-container {
+  flex: 0 1 var(--sk-largura) !important;
+  width: var(--sk-largura) !important; min-width: 260px !important; max-width: none !important;
+  margin: 0 0 0 max(6px, 50vw - var(--sk-largura) / 2 - var(--sk-esquerda)) !important;
+  padding: 0 !important;
+}
+#urlbar .urlbar-input-container { padding-inline: 5px 34px !important; }
+.urlbar-background { border-radius: 9px !important; }
+
+/* Em repouso: texto ao centro. Com foco: à esquerda, sempre visível desde o começo. */
+#urlbar:not([focused]) #urlbar-input { text-align: center !important; }
+#urlbar[focused] #urlbar-input { text-align: left !important; }
+
+/* Dica curta, como no Safari, no lugar do texto longo do motor */
+#urlbar-input::placeholder { opacity: 0 !important; }
+#urlbar:not([searchmode]) .urlbar-input-box:has(> #urlbar-input:placeholder-shown)::before {
+  content: "Buscar ou digitar endereço"; position: absolute; inset: 0; display: block; margin: auto 0; height: 1.5em; line-height: 1.5em;
+  color: var(--sk-texto2); text-align: center; pointer-events: none;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#urlbar[focused] .urlbar-input-box::before { text-align: left !important; }
+
+/* Nova aba e texto sendo digitado: só a lupa. Com uma página aberta, o cadeado e os
+   avisos de segurança voltam por completo. */
+#urlbar:is([pageproxystate="invalid"], :has(#urlbar-input:placeholder-shown)) {
+  #trust-icon-container, #identity-icon-label { display: none !important; }
+  #identity-icon-box { background: none !important; }
+  #identity-icon { list-style-image: url("icones/lupa.svg") !important; }
+}
+#urlbar[pageproxystate="invalid"] #identity-icon { list-style-image: url("icones/lupa.svg") !important; }
+
+/* Recarregar mora dentro do campo, à direita */
+#stop-reload-button {
+  margin-inline: -34px auto !important; padding-inline-end: 6px; z-index: 1; box-sizing: content-box !important; width: 28px; position: relative;
+  > .toolbarbutton-1 { --toolbarbutton-inner-padding: 6px; padding: 0 !important; }
+}
+#reload-button { list-style-image: url("icones/recarregar.svg") !important; }
+#stop-button { list-style-image: url("icones/parar.svg") !important; }
+
+/* Páginas internas: o ícone já diz onde a pessoa está */
+#identity-box.chromeUI #identity-icon-label { display: none !important; }
+
+/* Ícones extras só ao passar o mouse ou focar. Os avisos de segurança e permissões
+   ficam em #trust-icon-container e #identity-box, que nunca são escondidos. */
+#page-action-buttons > .urlbar-page-action { display: none; }
+#urlbar:is(:hover, [focused]):not(:has(#urlbar-input:placeholder-shown)) #page-action-buttons > .urlbar-page-action:not([hidden]) { display: flex; }
+
+/* ── Sugestões: painel separado, logo abaixo do campo ────────── */
+#urlbar[breakout][breakout-extend] {
+  height: var(--urlbar-height) !important; width: var(--urlbar-width) !important; margin-left: 0 !important;
+  > .urlbar-input-container { height: var(--urlbar-height) !important; padding-block: 1px !important; animation: none !important; }
+}
+#urlbar > .urlbar-background { inset: 0 !important; animation: none !important; box-shadow: none !important; }
+#urlbar[focused] > .urlbar-background { outline: 3px solid var(--sk-destaque) !important; outline-offset: -1px; border-color: transparent !important; }
+#urlbar .urlbar-go-button { display: none !important; }
+/* O endereço pesquisa no Google: sem a fileira de outros buscadores */
+#urlbar .search-one-offs { display: none !important; }
+#urlbar[open]:not([noresults]) > .urlbarView {
+  position: absolute !important; top: calc(var(--urlbar-height) + 8px); inset-inline: -16px; width: auto !important;
+  box-sizing: border-box; margin: 0 !important; padding: 8px !important; border-radius: 12px !important;
+  background: var(--sk-campo) !important; box-shadow: 0 12px 32px rgb(0 0 0 / .45) !important;
+  > .urlbarView-body-outer { border: none !important; padding: 0 !important; }
+  .urlbarView-body-inner { border: none !important; }
+  .urlbarView-results { padding: 0 !important; }
+}
+.urlbarView-row {
+  --urlbarview-row-gutter: 0px; --urlbarview-row-border-radius: 8px;
+  padding-block: 1px !important;
+}
+.urlbarView-row[selected] :is(.urlbarView-title, .urlbarView-url, .urlbarView-action, .urlbarView-secondary),
+.urlbarView-row-inner[selected] * { color: var(--sk-sobre) !important; }
+.urlbarView-url, .urlbarView-action { color: var(--sk-texto2) !important; }
+
+/* ── Abas ────────────────────────────────────────────────────── */
+#TabsToolbar .toolbar-items { align-items: stretch !important; }
+#tabbrowser-tabs { min-height: 0 !important; margin: 0 !important; padding: 0 !important; border: none !important; }
+#tabbrowser-tabs[orient="horizontal"] .tabbrowser-tab[fadein]:not([pinned]) { max-width: none !important; flex: 1 1 0 !important; }
+#tabbrowser-arrowscrollbox-periphery, #TabsToolbar #new-tab-button { display: none !important; }
+.tabbrowser-tab {
+  padding-inline: 2px !important;
+  &::before, &::after { display: none !important; }
+}
+.tab-background { border: none !important; outline: none !important; box-shadow: none !important; margin-block: 0 !important; border-radius: 8px !important; }
+.tab-content { justify-content: center !important; padding-inline: 26px !important; }
+.tab-label-container { max-width: max-content !important; min-width: 0; }
+.tabbrowser-tab:hover .tab-background:not([selected], [multiselected]) { background: color-mix(in srgb, var(--sk-campo) 60%, transparent) !important; }
+/* Fechar: só ao passar o mouse, à esquerda */
+.tab-close-button {
+  position: absolute !important; inset-inline-start: 6px; top: 50%; translate: 0 -50%;
+  display: flex !important; margin: 0 !important; opacity: 0; border-radius: 5px !important;
+}
+.tabbrowser-tab:hover .tab-close-button, .tab-close-button:focus-visible { opacity: 1; }
+.tabbrowser-tab[pinned] .tab-close-button { display: none !important; }
+.tabbrowser-tab[pinned] .tab-content { padding-inline: 8px !important; }
+
+/* ── Página encostada na barra, sem moldura ──────────────────── */
+#browser { background: var(--sk-pagina) !important; }
+
+/* ── Menus e painéis ─────────────────────────────────────────── */
+menupopup, panel { --panel-border-radius: 12px; }
+:is(menu, menuitem)[_moz-menuactive]:not([disabled]) {
+  background-color: var(--sk-destaque) !important; color: var(--sk-sobre) !important; fill: currentColor !important;
+}
+/* Convites da Mozilla: conta no menu, importar histórico na lateral, galeria de temas */
+#appMenu-fxa-sign-in-promo, #appMenu-menu-message, #appMenu-create-profile-button,
+.import-history-promo, #customization-lwtheme-link { display: none !important; }
+
+/* Menu Ajuda: sem opinião para a Mozilla nem divulgação. Denunciar site enganoso fica. */
+:is(#feedbackPage, #appMenu_feedbackPage, #menu_referralsPage, #appMenu_menu_referralsPage, #appMenu-referrals-button, #helpSwitchDevice, #appMenu_helpSwitchDevice, #appMenu-nova-switch-device-promo, #appMenu-nova-switch-device-promo + toolbarseparator) { display: none !important; }
+/* Faixa lateral dos avisos na cor do tema (o motor usa roxo e rosa) */
+notification-message.infobar::before { background-image: none !important; background-color: var(--sk-destaque) !important; }

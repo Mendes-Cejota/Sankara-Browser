@@ -1,0 +1,30 @@
+{
+  "manifest_version": 2,
+  "name": "Sankara",
+  "version": "1.0",
+  "description": "Nome, temas, nova aba, ajuda e vídeo em janela pequena do Sankara Browser.",
+  "author": "Mendes",
+  "homepage_url": "https://github.com/Mendes-Cejota/Sankara-Browser",
+  "browser_specific_settings": { "gecko": { "id": "temas@sankara.browser", "strict_min_version": "153.0" } },
+  "permissions": ["theme", "storage", "sessions"],
+  "background": { "scripts": ["temas.js", "fundo.js"] },
+  "icons": { "48": "icones/sankara-48.png", "128": "icones/sankara-128.png" },
+  "browser_action": {
+    "default_title": "Temas e opções",
+    "default_popup": "painel.html",
+    "default_area": "navbar",
+    "default_icon": "icones/paleta.svg"
+  },
+  "chrome_url_overrides": { "newtab": "novaaba.html" },
+  "experiment_apis": {
+    "sankara": {
+      "schema": "api/schema.json",
+      "parent": {
+        "scopes": ["addon_parent"],
+        "paths": [["sankara"]],
+        "script": "api/sankara.js",
+        "events": ["startup"]
+      }
+    }
+  }
+}

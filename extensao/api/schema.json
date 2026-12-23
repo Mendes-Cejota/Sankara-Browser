@@ -1,0 +1,6 @@
+[{ "namespace": "sankara", "functions": [
+  { "name": "tema", "type": "function", "async": true, "description": "Pinta as páginas internas com as cores do tema.", "parameters": [{ "name": "cores", "type": "object", "additionalProperties": { "type": "any" } }] },
+  { "name": "lerVideo", "type": "function", "async": true, "parameters": [] },
+  { "name": "gravarVideo", "type": "function", "async": true, "parameters": [{ "name": "modo", "type": "string", "enum": ["perguntar", "sempre", "nunca"] }] },
+  { "name": "motor", "type": "function", "async": true, "parameters": [] }
+] }]

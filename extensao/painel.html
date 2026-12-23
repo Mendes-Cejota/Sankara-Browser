@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Temas e opções</title>
+<link rel="stylesheet" href="painel.css"></head>
+<body>
+<h1>Temas</h1>
+<div id="modo" class="chave" role="radiogroup" aria-label="Claro ou escuro">
+  <button role="radio" data-claro="false">Escuro</button><button role="radio" data-claro="true">Claro</button>
+</div>
+<div id="familias" role="radiogroup" aria-label="Família"></div>
+<div id="cores" role="radiogroup" aria-label="Cor"></div>
+<p id="nome" aria-live="polite"></p>
+<h2 id="rotulo-video">Vídeo em janela pequena</h2>
+<div id="video" class="chave" role="radiogroup" aria-labelledby="rotulo-video">
+  <button role="radio" data-modo="perguntar">Perguntar</button><button role="radio" data-modo="sempre">Sempre</button><button role="radio" data-modo="nunca">Nunca</button>
+</div>
+<button id="ajuda">Ajuda do Sankara</button>
+<script src="temas.js"></script><script src="painel.js"></script></body></html>

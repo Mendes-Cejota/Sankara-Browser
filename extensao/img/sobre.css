@@ -1,0 +1,37 @@
+/* Janela Sobre. As cores são as da identidade do Sankara, iguais em todos os temas. */
+#aboutDialog, #aboutDialog > body { background: #0e0b0a !important; color: #f4efe9 !important; color-scheme: dark !important; }
+#aboutDialog > body { display: flex; flex-direction: column; justify-content: safe center; min-height: 100vh; margin: 0 !important; }
+#aboutDialogContainer[hidden] { display: none !important; }
+#sankara-sobre {
+  width: 588px; box-sizing: border-box; margin: 0 auto; background: #12100e; line-height: 1.4;
+  font: 12px/1.4 Inter, system-ui, sans-serif; overflow: hidden auto; max-height: 100vh;
+}
+#sankara-sobre p, #sankara-sobre h1, #sankara-sobre blockquote { margin: 0; }
+.alto { display: flex; align-items: center; justify-content: center; gap: 34px; padding: 62px 24px 60px; background: #1b1816; border-bottom: 1px solid #332c28; }
+.icone { width: 116px; height: 116px; flex: none; }
+.dados { width: 270px; }
+#sankara-sobre h1 { font: 700 30px/1.3 Georgia, "Liberation Serif", "Noto Serif", serif; white-space: nowrap; }
+.versao { color: #e6b843; font-weight: 600; padding-block: 4px 8px; }
+.estado { display: flex; align-items: center; gap: 8px; min-height: 28px; }
+#updateIcon { margin: 0 !important; flex: none; fill: #4cc38a !important; }
+#updateDeck { flex: 1; min-width: 0; margin: 0 !important; }
+#updateDeck > :not(.deck-selected) { height: 0 !important; min-height: 0 !important; overflow: hidden !important; }
+#updateDeck description { margin: 0 !important; }
+#updateDeck .text-link { color: #e6b843 !important; margin: 0 !important; }
+#updateDeck button {
+  appearance: none !important; background: #e6b843 !important; color: #1b1816 !important; border: 0 !important; border-radius: 6px !important;
+  padding: 5px 12px !important; min-height: 0 !important; margin: 0 !important; font-weight: 600 !important;
+}
+#updateDeck button:hover { background: #f0c75e !important; }
+#updateDeck button:focus-visible { outline: 2px solid #f4efe9 !important; outline-offset: 2px !important; }
+.motor { color: #b5aaa0; font-size: 11.5px; padding-top: 3px; display: flex; gap: 4px; }
+#version { margin: 0 !important; font-weight: 400 !important; }
+.baixo { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 20px 24px 18px; }
+.autor { width: 80px; height: 80px; border-radius: 50%; border: 2px solid #e6b843; object-fit: cover; }
+#sankara-sobre .criador { font-weight: 600; font-size: 13.5px; margin-top: 8px; }
+#sankara-sobre a { color: #e6b843; font-size: 11px; margin-top: 3px; }
+#sankara-sobre a:focus-visible { outline: 2px solid #f4efe9; outline-offset: 2px; }
+#sankara-sobre blockquote { width: 440px; margin-top: 16px; font: italic 13.5px/1.45 Georgia, "Liberation Serif", "Noto Serif", serif; }
+#sankara-sobre .assina { margin-top: 4px; font: italic 12px/1.4 Georgia, "Liberation Serif", "Noto Serif", serif; color: #cfc5bb; }
+#sankara-sobre .homenagem { margin-top: 14px; font-size: 11px; color: #e6b843; }
+#sankara-sobre .credito { margin-top: 3px; font-size: 9.5px; color: #a89d93; }

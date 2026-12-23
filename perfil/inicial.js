@@ -1,0 +1,5 @@
+// Só vale na criação do perfil: posição inicial dos botões. Depois, a pessoa pode mudar.
+// A paleta vem por último para ser a primeira a ir para o menu quando falta espaço.
+user_pref("browser.uiCustomization.state", "{\"placements\":{\"widget-overflow-fixed-list\":[],\"unified-extensions-area\":[],\"nav-bar\":[\"sidebar-button\",\"back-button\",\"forward-button\",\"urlbar-container\",\"stop-reload-button\",\"downloads-button\",\"ublock0_raymondhill_net-browser-action\",\"addon_darkreader_org-browser-action\",\"new-tab-button\",\"temas_sankara_browser-browser-action\"],\"toolbar-menubar\":[\"menubar-items\"],\"TabsToolbar\":[\"tabbrowser-tabs\"],\"vertical-tabs\":[],\"PersonalToolbar\":[\"personal-bookmarks\"]},\"seen\":[\"developer-button\",\"screenshot-button\",\"reset-pbm-toolbar-button\",\"ublock0_raymondhill_net-browser-action\",\"addon_darkreader_org-browser-action\",\"temas_sankara_browser-browser-action\"],\"dirtyAreaCache\":[],\"currentVersion\":999,\"newElementCount\":0}");
+user_pref("extensions.webextensions.uuids", "{\"temas@sankara.browser\":\"@UUID@\"}");
+user_pref("browser.startup.homepage", "moz-extension://@UUID@/novaaba.html");

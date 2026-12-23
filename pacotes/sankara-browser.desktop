@@ -1,0 +1,26 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Sankara Browser
+GenericName=Navegador
+GenericName[en]=Web Browser
+Comment=Navegue na internet com o visual do Sankara
+Comment[en]=Browse the web with the Sankara look
+Exec=sankara-browser %u
+Icon=sankara-browser
+Terminal=false
+Categories=Network;WebBrowser;
+MimeType=text/html;application/xhtml+xml;x-scheme-handler/http;x-scheme-handler/https;
+StartupNotify=true
+StartupWMClass=sankara-browser
+Actions=nova-janela;janela-privativa;
+
+[Desktop Action nova-janela]
+Name=Nova janela
+Name[en]=New Window
+Exec=sankara-browser --new-window
+
+[Desktop Action janela-privativa]
+Name=Nova janela privativa
+Name[en]=New Private Window
+Exec=sankara-browser --private-window

@@ -1,0 +1,69 @@
+{
+  "policies": {
+    "AppAutoUpdate": true,
+    "DisableTelemetry": true,
+    "DisablePocket": true,
+    "DontCheckDefaultBrowser": true,
+    "NoDefaultBookmarks": true,
+    "SkipTermsOfUse": true,
+    "OverrideFirstRunPage": "",
+    "OverridePostUpdatePage": "",
+    "SearchSuggestEnabled": false,
+    "VisualSearchEnabled": false,
+    "IPProtectionAvailable": false,
+    "HttpsOnlyMode": "enabled",
+    "UserMessaging": {
+      "ExtensionRecommendations": false,
+      "FeatureRecommendations": false,
+      "UrlbarInterventions": false,
+      "SkipOnboarding": true,
+      "MoreFromMozilla": false,
+      "Locked": true
+    },
+    "AIControls": {
+      "Default": {
+        "Value": "blocked",
+        "Locked": true
+      },
+      "Translations": {
+        "Value": "available",
+        "Locked": false
+      }
+    },
+    "SearchEngines": {
+      "Default": "Google",
+      "Remove": [
+        "Bing",
+        "MercadoLivre",
+        "Perplexity",
+        "eBay",
+        "Amazon.com",
+        "Amazon.com.br"
+      ]
+    },
+    "EnableTrackingProtection": {
+      "Value": true,
+      "Cryptomining": true,
+      "Fingerprinting": true
+    },
+    "ExtensionSettings": {
+      "uBlock0@raymondhill.net": {
+        "installation_mode": "force_installed",
+        "install_url": "https://addons.mozilla.org/downloads/latest/ublock-origin/latest.xpi",
+        "default_area": "navbar",
+        "private_browsing": true
+      },
+      "temas@sankara.browser": {
+        "installation_mode": "force_installed",
+        "default_area": "navbar",
+        "private_browsing": true
+      },
+      "addon@darkreader.org": {
+        "installation_mode": "force_installed",
+        "install_url": "https://addons.mozilla.org/downloads/latest/darkreader/latest.xpi",
+        "default_area": "navbar",
+        "private_browsing": true
+      }
+    }
+  }
+}

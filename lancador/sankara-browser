@@ -1,0 +1,153 @@
+#!/usr/bin/env bash
+# Sankara Browser: lançador do AppImage, do .deb e do .rpm.
+# O motor (Firefox ESR oficial) e o perfil ficam na pasta do usuário, fora do pacote,
+# para a Mozilla poder atualizá-lo sozinha.
+set -uo pipefail
+
+AQUI="$(dirname "$(readlink -f "$0")")"
+BASE="$HOME/.local/share/sankara-browser"
+MOTOR="$BASE/firefox"
+PERFIL="$BASE/perfil"
+MARCA="$BASE/.sankara"
+URL="https://download.mozilla.org/?product=firefox-esr-latest-ssl&os=linux64&lang=pt-BR"
+NOME="Sankara Browser"
+
+# ── Janelas de aviso: GTK do sistema, zenity ou terminal ──────────
+if python3 -c 'import gi; gi.require_version("Gtk","3.0"); from gi.repository import Gtk' 2>/dev/null; then UI=gtk
+elif command -v zenity >/dev/null; then UI=zenity
+else UI=texto; fi
+
+erro() {
+    echo "$NOME: $1" >&2
+    case $UI in
+        gtk)    python3 "$AQUI/janela.py" erro "$1" ;;
+        zenity) zenity --error --title="$NOME" --text="$1" ;;
+    esac
+}
+
+confirmar() {
+    case $UI in
+        gtk)    python3 "$AQUI/janela.py" confirmar "$1" ;;
+        zenity) zenity --question --title="$NOME" --text="$1" ;;
+        *)      local r; read -rp "$1 [s/N] " r; [[ "$r" == [sS]* ]] ;;
+    esac
+}
+
+# Recebe porcentagens (e linhas "# texto") pela entrada padrão
+progresso() {
+    case $UI in
+        gtk)    python3 "$AQUI/janela.py" progresso "$AQUI/sankara.png" ;;
+        zenity) zenity --progress --auto-close --title="$NOME" --text="Preparando o Sankara. Só acontece uma vez." ;;
+        *)      cat >&2 ;;
+    esac
+}
+
+# ── O navegador já está aberto com este perfil? ───────────────────
+# O Firefox deixa um link "lock" que termina com o PID; confere se é mesmo o nosso motor.
+aberto() {
+    local alvo pid
+    alvo="$(readlink "$PERFIL/lock" 2>/dev/null)" || return 1
+    pid="${alvo##*+}"
+    [[ "$pid" =~ ^[0-9]+$ ]] && [[ "$(readlink "/proc/$pid/exe" 2>/dev/null)" == "$MOTOR/"* ]]
+}
+
+# ── Primeira abertura: baixa o motor da Mozilla ───────────────────
+baixar_motor() {
+    local tmp="$BASE/baixando" real tam atual pid soma arq
+    rm -rf "$tmp"; mkdir -p "$tmp"
+    (
+        real="$(curl -fsSLI --max-time 30 -o /dev/null -w '%{url_effective}' "$URL")" || exit 1
+        [[ "$real" == https://*.mozilla.net/* || "$real" == https://*.mozilla.org/* ]] || exit 1
+        tam="$(curl -fsSLI --max-time 30 "$real" | tr -d '\r' | awk 'tolower($1)=="content-length:"{t=$2} END{print t}')"
+        curl -fsSL --retry 3 -o "$tmp/motor.tar.xz" "$real" & pid=$!
+        trap 'kill $pid 2>/dev/null' EXIT PIPE TERM
+        while kill -0 $pid 2>/dev/null; do
+            atual="$(stat -c %s "$tmp/motor.tar.xz" 2>/dev/null || echo 0)"
+            (( ${tam:-0} > 0 )) && { echo $(( atual * 90 / tam )) || exit 1; }
+            sleep 0.3
+        done
+        wait $pid || exit 1
+        # Confere o arquivo com a soma publicada pela Mozilla
+        echo "# Conferindo o arquivo…"; echo 92
+        soma="$(curl -fsSL --max-time 60 "${real%%/linux-x86_64/*}/SHA512SUMS")" || exit 1
+        arq="linux-x86_64/${real#*/linux-x86_64/}"
+        grep -qF "$(sha512sum "$tmp/motor.tar.xz" | cut -d' ' -f1)  $arq" <<<"$soma" || exit 1
+        echo "# Preparando o navegador…"; echo 95
+        tar -xf "$tmp/motor.tar.xz" -C "$tmp" || exit 1
+        [[ -x "$tmp/firefox/firefox" ]] || exit 1
+        touch "$tmp/ok"; echo 100
+    ) | progresso
+    if [[ ! -e "$tmp/ok" ]]; then
+        rm -rf "$tmp"
+        erro "O download do motor não terminou. Confira a internet e abra o Sankara de novo."
+        exit 1
+    fi
+    mv "$tmp/firefox" "$MOTOR"; rm -rf "$tmp"
+}
+
+# ── Quem desenha os botões da janela? ─────────────────────────────
+# Devolve 1 se o navegador deve mostrar os dele, 0 se o sistema já mostra.
+botoes_do_navegador() {
+    case "${SANKARA_BOTOES:-}" in sim) echo 1; return ;; nao|não) echo 0; return ;; esac
+    if [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]] && hyprctl plugin list 2>/dev/null | grep -qi hyprbars; then
+        echo 0
+    else
+        echo 1
+    fi
+}
+
+copiar_se_mudou() { cmp -s "$1" "$2" || { mkdir -p "$(dirname "$2")"; cp -f "$1" "$2.novo" && mv -f "$2.novo" "$2"; }; }
+
+# ── Configuração: só com o navegador fechado ──────────────────────
+preparar() {
+    local novo=0 tmp
+    mkdir -p "$PERFIL/extensions"
+    [[ -f "$PERFIL/prefs.js" ]] || novo=1
+    # Visual e extensão: compara o conteúdo, para valer também em perfil restaurado ou copiado
+    if ! diff -rq "$AQUI/perfil/chrome" "$PERFIL/chrome" >/dev/null 2>&1; then
+        rm -rf "$PERFIL/chrome"
+        cp -r "$AQUI/perfil/chrome" "$PERFIL/chrome"
+    fi
+    copiar_se_mudou "$AQUI/sankara.xpi" "$PERFIL/extensions/temas@sankara.browser.xpi"
+    # Posição inicial dos botões: só em perfil novo, para respeitar o que a pessoa mudar
+    # O endereço interno da extensão é sorteado aqui para servir também de página inicial.
+    if (( novo )); then
+        sed "s/@UUID@/$(cat /proc/sys/kernel/random/uuid)/g" "$AQUI/perfil/inicial.js" > "$PERFIL/prefs.js"
+    fi
+    tmp="$BASE/user.js.tmp"
+    { cat "$AQUI/perfil/user.js"
+      echo "user_pref(\"browser.tabs.inTitlebar\", $(botoes_do_navegador));"; } > "$tmp"
+    copiar_se_mudou "$tmp" "$PERFIL/user.js"; rm -f "$tmp"
+    copiar_se_mudou "$AQUI/politicas.json" "$MOTOR/distribution/policies.json"
+}
+
+limpar() {
+    [[ -e "$BASE" ]] || { echo "Não há nada para apagar."; exit 0; }
+    if aberto; then erro "Feche o Sankara antes de apagar os dados."; exit 1; fi
+    [[ -f "$MARCA" ]] || { erro "A pasta $BASE não parece ser do Sankara. Nada foi apagado."; exit 1; }
+    if confirmar "Apagar o motor, o perfil e todos os dados do Sankara (histórico, favoritos e senhas) em $BASE?"; then
+        rm -rf "$BASE"; echo "Dados do Sankara apagados."
+    else
+        echo "Nada foi apagado."
+    fi
+    exit 0
+}
+
+[[ "${1:-}" == "--limpar" ]] && limpar
+for c in curl tar xz flock sha512sum cmp diff; do
+    command -v "$c" >/dev/null || { erro "Falta o programa \"$c\" no sistema. Instale-o e abra o Sankara de novo."; exit 1; }
+done
+
+mkdir -p "$BASE"; touch "$MARCA"
+# Uma trava curta evita que duas aberturas simultâneas preparem o perfil juntas
+exec 9>"$BASE/.trava"; flock 9
+if ! aberto; then
+    [[ -x "$MOTOR/firefox" ]] || baixar_motor
+    preparar
+fi
+exec 9>&-
+
+# Sem --new-instance: se já estiver aberto, o link vira aba na janela atual.
+unset MOZ_NO_REMOTE
+cd "$HOME"
+exec "$MOTOR/firefox" --profile "$PERFIL" --name sankara-browser "$@"

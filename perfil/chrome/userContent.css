@@ -1,0 +1,35 @@
+/* Sankara Browser: páginas internas. Nome, logos e cores vêm da extensão, não daqui.
+   Nenhum aviso de segurança, erro ou atualização é escondido. */
+@-moz-document url-prefix("about:addons") {
+  /* Os temas são os nossos: sem a galeria do motor */
+  #category-theme, addon-list[type="theme"], recommended-themes-section { display: none !important; }
+}
+@-moz-document url-prefix("about:preferences"), url-prefix("about:settings") {
+  /* Seções de divulgação do motor */
+  #category-experimental, #category-more-from-mozilla,
+  setting-pane[data-category="paneExperimental"], setting-pane[data-category="paneMoreFromMozilla"],
+  #setting-control-supportShareIdeas, #setting-control-cfrRecommendations-features,
+  /* O padrão do sistema se escolhe no sistema: por aqui, ele apontaria para o motor sem o nosso perfil */
+  setting-group[groupid^="defaultBrowser"], #setting-control-alwaysCheckDefault,
+  /* Opções da página inicial do motor, que não é usada (a nossa é a nova aba com o baobá) */
+  setting-group[groupid="home"],
+  /* Nome da compilação do motor; a versão dele continua à vista */
+  #distribution, #distributionId { display: none !important; }
+}
+@-moz-document url-prefix("about:preferences") {
+  /* Ilustração menor que o cartão, para não encostar no texto */
+  img[src$="/preferences/fox-ai.svg"] { width: 64px !important; height: 64px !important; object-fit: contain; }
+}
+/* Janela estreita: o motor fixa larguras maiores que a janela */
+@-moz-document url-prefix("about:protections") {
+  #report-content { width: min(763px, calc(100vw - 48px)) !important; }
+}
+@-moz-document url-prefix("about:firefoxview") {
+  @media (max-width: 800px) {
+    .main-container { min-width: 0 !important; }
+  }
+}
+@-moz-document url-prefix("about:policies") {
+  /* Manual de todas as diretivas do motor; as que estão em uso continuam à vista em "Ativa" */
+  #category-documentation { display: none !important; }
+}
