@@ -33,3 +33,7 @@
   /* Manual de todas as diretivas do motor; as que estão em uso continuam à vista em "Ativa" */
   #category-documentation { display: none !important; }
 }
+/* O modo escuro tira a margem branca do código do WhatsApp, e sem ela o celular não consegue ler */
+@-moz-document domain("web.whatsapp.com") {
+  div:has(> canvas[role="img"]) { outline: 14px solid #fff !important; background: #fff !important; }
+}

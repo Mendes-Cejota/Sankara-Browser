@@ -12,6 +12,14 @@ MARCA="$BASE/.sankara"
 URL="https://download.mozilla.org/?product=firefox-esr-latest-ssl&os=linux64&lang=pt-BR"
 NOME="Sankara Browser"
 
+# Endereço por onde o sistema abre o Sankara: o próprio AppImage ou o comando do pacote
+if [[ -n "${APPIMAGE:-}" && -f "$APPIMAGE" ]]; then TIPO=appimage; LANCADOR="$(readlink -f "$APPIMAGE")"
+else TIPO=pacote; LANCADOR="$(command -v sankara-browser || readlink -f "$0")"; fi
+VERSAO_SANKARA="$(cat "$AQUI/numero" 2>/dev/null || echo 0)"
+REPO="${SANKARA_REPO:-https://github.com/Mendes-Cejota/Sankara-Browser}"
+ATALHOS="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
+TIPOS=(x-scheme-handler/http x-scheme-handler/https text/html application/xhtml+xml)
+
 # ── Janelas de aviso: GTK do sistema, zenity ou terminal ──────────
 if python3 -c 'import gi; gi.require_version("Gtk","3.0"); from gi.repository import Gtk' 2>/dev/null; then UI=gtk
 elif command -v zenity >/dev/null; then UI=zenity
@@ -89,7 +97,7 @@ baixar_motor() {
 # Devolve 1 se o navegador deve mostrar os dele, 0 se o sistema já mostra.
 botoes_do_navegador() {
     case "${SANKARA_BOTOES:-}" in sim) echo 1; return ;; nao|não) echo 0; return ;; esac
-    if [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]] && hyprctl plugin list 2>/dev/null | grep -qi hyprbars; then
+    if [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]] && [[ "$(hyprctl plugin list 2>/dev/null)" == *hyprbars* ]]; then
         echo 0
     else
         echo 1
@@ -133,12 +141,169 @@ limpar() {
     exit 0
 }
 
-[[ "${1:-}" == "--limpar" ]] && limpar
+# ── Atalho e navegador padrão ─────────────────────────────────────
+# "sankara-browser.desktop" é o atalho do menu; "sankara-browser-links.desktop" não aparece no menu
+# e só existe quando o xdg-open não entende o atalho do menu (veja legivel).
+MENU="$ATALHOS/sankara-browser.desktop"
+LINKS="$ATALHOS/sankara-browser-links.desktop"
+NOSSO="X-Sankara-Criado=true"
+
+# O programa que um atalho abre, sem aspas nem escapes
+programa() {
+    local e; e="$(sed -n 's/^Exec=//p' "$1" 2>/dev/null | head -1)"
+    # Algumas lojas escrevem "env VARIAVEL=x programa"
+    if [[ "$e" == env\ * ]]; then e="${e#env }"; while [[ "${e%% *}" == *=* ]]; do e="${e#* }"; done; fi
+    if [[ "$e" == \"* ]]; then
+        [[ "$e" =~ ^\"(([^\"\\]|\\.)*)\" ]] || return 1
+        e="$(sed 's/\\\\/\\/g; s/\\\(.\)/\1/g' <<<"${BASH_REMATCH[1]}")"
+    else e="${e%% *}"; fi
+    e="${e//%%/%}"
+    # Nosso endereço sem espaços para um AppImage que mora em uma pasta com espaços
+    [[ "$e" == "$BASE/abrir" ]] && e="$(readlink "$e")"
+    printf '%s\n' "$e"
+}
+
+abre_este() {
+    local p; p="$(programa "$1")" || return 1
+    [[ -n "$p" ]] || return 1
+    [[ "$p" == /* ]] || p="$(command -v -- "$p")" || return 1
+    [[ "$(readlink -f -- "$p")" == "$(readlink -f -- "$LANCADOR")" ]]
+}
+
+# O xdg-open lê o Exec até o primeiro espaço e não entende aspas: aí ele acha que o programa
+# não existe e abre outro navegador.
+legivel() {
+    local e; e="$(sed -n 's/^Exec=//p' "$1" 2>/dev/null | head -1)"
+    e="${e%% *}"; [[ -n "$e" ]] && command -v -- "$e" >/dev/null
+}
+
+do_sankara() { grep -qxF "$NOSSO" "$1" 2>/dev/null; }
+
+# Atalho do menu que já abre este Sankara: o do pacote, o do Gear Lever, o de outra loja ou o nosso.
+# Com "alheio", só vale um que não fomos nós que criamos.
+atalho() {
+    local pasta f
+    for pasta in "$ATALHOS" /usr/local/share/applications /usr/share/applications; do
+        for f in "$pasta"/*.desktop; do
+            [[ -f "$f" && "$f" != "$LINKS" ]] || continue
+            [[ "${1:-}" == alheio ]] && do_sankara "$f" && continue
+            grep -q sankara -i "$f" && abre_este "$f" && { echo "$f"; return 0; }
+        done
+    done
+    return 1
+}
+
+escrever_atalho() { # destino, "menu" ou "links"
+    local icones="${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor/256x256/apps" exec="$LANCADOR"
+    mkdir -p "$ATALHOS" "$icones" "$BASE" || return 1
+    cp -f "$AQUI/sankara.png" "$icones/sankara-browser.png"
+    if [[ ! "$exec" =~ ^[A-Za-z0-9/._+@:,=-]+$ ]]; then
+        exec="$BASE/abrir"; ln -sfn "$LANCADOR" "$exec" || return 1
+    fi
+    [[ "$exec" =~ ^[A-Za-z0-9/._+@:,=-]+$ ]] || return 1
+    EXEC="$exec" MODO="$2" NOSSO="$NOSSO" awk '
+        /^\[Desktop Action/ && ENVIRON["MODO"] == "links" {exit}
+        /^Actions=/ && ENVIRON["MODO"] == "links" {next}
+        /^Exec=/ {sub(/^Exec=sankara-browser/, ""); print "Exec=" ENVIRON["EXEC"] $0; next}
+        {print}
+        /^Type=/ {print ENVIRON["NOSSO"]; if (ENVIRON["MODO"] == "links") print "NoDisplay=true"}' \
+        "$AQUI/sankara-browser.desktop" > "$1.novo" && mv -f "$1.novo" "$1" || return 1
+    command -v update-desktop-database >/dev/null && update-desktop-database "$ATALHOS" 2>/dev/null
+    return 0
+}
+
+# Um só no menu: se o Gear Lever ou outra loja já criou o dele, o nosso sai. Se o AppImage mudou
+# de pasta, os nossos passam a apontar para o lugar novo.
+arrumar_atalhos() {
+    [[ $TIPO == appimage ]] || return 0
+    local f era=0
+    if do_sankara "$MENU" && atalho alheio >/dev/null; then
+        # Um padrão que apontava para o nosso atalho precisa seguir para o outro
+        # (lido do arquivo: com o AppImage fora do lugar, o xdg-mime já responde outro navegador)
+        grep -qE "^x-scheme-handler/https=${MENU##*/}" "${XDG_CONFIG_HOME:-$HOME/.config}/mimeapps.list" 2>/dev/null && era=1
+        rm -f "$MENU"
+    fi
+    for f in "$MENU" "$LINKS"; do
+        do_sankara "$f" && [[ ! -e "$(programa "$f")" ]] || continue
+        if [[ "$f" == "$MENU" ]]; then escrever_atalho "$f" menu; else escrever_atalho "$f" links; fi
+    done
+    if (( era )); then definir_padrao; fi
+    return 0
+}
+
+# O estado real: o que o xdg-open e o GIO (portais, Flatpak) abririam agora
+e_nosso() {
+    local pasta
+    [[ "$1" == *.desktop ]] || return 1
+    local IFS=:
+    for pasta in "${XDG_DATA_HOME:-$HOME/.local/share}" ${XDG_DATA_DIRS:-/usr/local/share:/usr/share}; do
+        [[ -f "$pasta/applications/$1" ]] || continue
+        abre_este "$pasta/applications/$1" || return 1
+        # O xdg-mime pode responder o nosso atalho e o xdg-open não conseguir abri-lo
+        [[ "${2:-}" != legivel ]] || legivel "$pasta/applications/$1"; return
+    done
+    return 1
+}
+e_padrao() {
+    local t
+    for t in x-scheme-handler/http x-scheme-handler/https; do
+        e_nosso "$(xdg-mime query default "$t" 2>/dev/null)" legivel || return 1
+        if command -v gio >/dev/null; then
+            e_nosso "$(LC_ALL=C gio mime "$t" 2>/dev/null | sed -n '1s/.*: *\(.*\.desktop\)$/\1/p')" || return 1
+        fi
+    done
+}
+
+# Só roda quando a pessoa clica em "Definir como padrão"
+definir_padrao() {
+    local f t
+    command -v xdg-mime >/dev/null || return 1
+    if ! f="$(atalho)"; then
+        [[ $TIPO == appimage ]] || return 1
+        escrever_atalho "$MENU" menu || return 1; f="$MENU"
+    fi
+    if ! legivel "$f"; then escrever_atalho "$LINKS" links || return 1; f="$LINKS"
+    elif do_sankara "$LINKS"; then rm -f "$LINKS"; fi
+    for t in "${TIPOS[@]}"; do xdg-mime default "${f##*/}" "$t" || return 1; done
+    e_padrao
+}
+
+# ── Atualização do Sankara (o motor se atualiza sozinho, pela Mozilla) ──
+# Uso: --atualizar 1.2. Baixa o AppImage da versão, confere a soma e troca o arquivo de uma vez.
+atualizar() {
+    local v="$1" arq tmp soma
+    [[ "$v" =~ ^[0-9]+(\.[0-9]+){1,3}$ ]] || return 2
+    [[ $TIPO == appimage ]] || return 3
+    [[ "$(printf '%s\n' "$VERSAO_SANKARA" "$v" | sort -V | tail -1)" == "$v" && "$v" != "$VERSAO_SANKARA" ]] || return 4
+    [[ -w "$LANCADOR" && -w "$(dirname "$LANCADOR")" ]] || return 5
+    arq="Sankara-Browser-$v-x86_64.AppImage"
+    tmp="$(mktemp "$(dirname "$LANCADOR")/.sankara-novo.XXXXXX")" || return 5
+    trap 'rm -f "$tmp"' RETURN
+    curl -fsSL --retry 3 --max-time 600 -o "$tmp" "$REPO/releases/download/v$v/$arq" || return 6
+    soma="$(curl -fsSL --max-time 60 "$REPO/releases/download/v$v/SHA256SUMS.txt" | awk -v a="$arq" '$2==a || $2=="*"a {print $1}')"
+    [[ "$soma" =~ ^[0-9a-f]{64}$ && "$(sha256sum "$tmp" | cut -d' ' -f1)" == "$soma" ]] || return 7
+    chmod --reference="$LANCADOR" "$tmp"
+    mv -f "$tmp" "$LANCADOR"
+}
+
+case "${1:-}" in
+    --limpar)         limpar ;;
+    --versao)         echo "$VERSAO_SANKARA"; exit 0 ;;
+    --tipo)           echo "$TIPO"; exit 0 ;;
+    --e-padrao)       e_padrao; exit ;;
+    --definir-padrao) definir_padrao; exit ;;
+    --atualizar)      atualizar "${2:-}"; exit ;;
+    --reabrir)        # espera o navegador fechar e abre de novo, já pela versão nova
+        for _ in $(seq 120); do aberto || break; sleep 0.5; done
+        aberto && exit 1
+        exec "$LANCADOR" ;;
+esac
 for c in curl tar xz flock sha512sum cmp diff; do
     command -v "$c" >/dev/null || { erro "Falta o programa \"$c\" no sistema. Instale-o e abra o Sankara de novo."; exit 1; }
 done
 
 mkdir -p "$BASE"; touch "$MARCA"
+if do_sankara "$MENU" || do_sankara "$LINKS"; then arrumar_atalhos; fi
 # Uma trava curta evita que duas aberturas simultâneas preparem o perfil juntas
 exec 9>"$BASE/.trava"; flock 9
 if ! aberto; then
@@ -149,5 +314,6 @@ exec 9>&-
 
 # Sem --new-instance: se já estiver aberto, o link vira aba na janela atual.
 unset MOZ_NO_REMOTE
-cd "$HOME"
+export SANKARA_LANCADOR="$LANCADOR" SANKARA_TIPO="$TIPO"
+cd "$HOME" || cd /
 exec "$MOTOR/firefox" --profile "$PERFIL" --name sankara-browser "$@"

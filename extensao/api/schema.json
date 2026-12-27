@@ -2,5 +2,10 @@
   { "name": "tema", "type": "function", "async": true, "description": "Pinta as páginas internas com as cores do tema.", "parameters": [{ "name": "cores", "type": "object", "additionalProperties": { "type": "any" } }] },
   { "name": "lerVideo", "type": "function", "async": true, "parameters": [] },
   { "name": "gravarVideo", "type": "function", "async": true, "parameters": [{ "name": "modo", "type": "string", "enum": ["perguntar", "sempre", "nunca"] }] },
+  { "name": "lerRedes", "type": "function", "async": true, "parameters": [] },
+  { "name": "gravarRedes", "type": "function", "async": true, "parameters": [{ "name": "lista", "type": "array", "items": { "type": "string" } }] },
+  { "name": "padrao", "type": "function", "async": true, "parameters": [] },
+  { "name": "definirPadrao", "type": "function", "async": true, "parameters": [] },
+  { "name": "procurar", "type": "function", "async": true, "parameters": [] },
   { "name": "motor", "type": "function", "async": true, "parameters": [] }
 ] }]

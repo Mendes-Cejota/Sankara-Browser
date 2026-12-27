@@ -20,11 +20,11 @@ import json, pathlib, sys
 ext, arte, fonte = pathlib.Path(sys.argv[1]), pathlib.Path("arte"), pathlib.Path("extensao")
 d = json.loads((arte / "temas.json").read_text())
 campos = {"id", "nome", "claro", "janela", "campo", "aba", "pagina", "texto", "texto2", "destaque", "sobre", "arte", "familia", "cor"}
-assert len(d["temas"]) == 113 and d["temas"][0]["id"] == "savana"
+assert len({t["id"] for t in d["temas"]}) == len(d["temas"]) == 169 and d["temas"][0]["id"] == "savana"
 assert all(campos <= t.keys() and t["familia"] in d["familias"] for t in d["temas"])
 j = lambda v: json.dumps(v, ensure_ascii=False)
 (ext / "temas.js").write_text((fonte / "temas.modelo.js").read_text()
-    .replace("@FAMILIAS@", j(d["familias"])).replace("@TEMAS@", "[\n" + ",\n".join(map(j, d["temas"])) + "\n]"))
+    .replace("@FAMILIAS@", j(d["familias"])).replace("@MIGRAR@", j(d["migrar"])).replace("@TEMAS@", "[\n" + ",\n".join(map(j, d["temas"])) + "\n]"))
 h = (fonte / "novaaba.modelo.html").read_text()
 (ext / "novaaba.html").write_text(h.replace("@ANEL@", (arte / "fundo-anel.svg").read_text()).replace("@ARVORE@", (arte / "fundo-arvore.svg").read_text()))
 m = json.loads((ext / "manifest.json").read_text()); assert m["version"] == sys.argv[2]
@@ -33,7 +33,8 @@ PY
 ( cd "$O/ext" && find . -type f | LC_ALL=C sort | zip -qX "$O/app/sankara.xpi" -@ )
 
 # ── Conteúdo comum aos três pacotes (o motor não vai dentro) ──────
-cp lancador/sankara-browser lancador/janela.py politicas.json "$O/app/"
+cp lancador/sankara-browser lancador/janela.py politicas.json pacotes/sankara-browser.desktop "$O/app/"
+echo "$VERSAO" > "$O/app/numero"
 cp -r perfil "$O/app/perfil"
 magick -background none -density 200 arte/sankara.svg -resize 256x256 -strip "$O/icone.png"
 cp "$O/icone.png" "$O/app/sankara.png"

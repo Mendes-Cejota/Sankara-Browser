@@ -100,13 +100,18 @@
 #PanelUI-button { border: none !important; margin: 0 !important; padding: 0 !important; }
 /* A paleta fica por último no código (some primeiro), mas aparece antes do "+" */
 #temas_sankara_browser-browser-action { order: 2; }
-#downloads-button, #ublock0_raymondhill_net-browser-action, #addon_darkreader_org-browser-action { order: 1; }
+#downloads-button, #ublock0_raymondhill_net-browser-action, #addon_darkreader_org-browser-action,
+/* Música e baixar vídeo ficam no fim do código: são os primeiros a ir para o "»" */
+#librezam_librezam-browser-action,
+#_b9db16a4-6edc-47ec-a1f4-b86292ed211d_-browser-action { order: 1; }
 #nav-bar-overflow-button { order: 4; }
 
 /* Bloqueador, páginas escuras e paleta com o traço dos outros ícones */
 #ublock0_raymondhill_net-browser-action .toolbarbutton-icon,
 #addon_darkreader_org-browser-action .toolbarbutton-icon,
-#temas_sankara_browser-browser-action .toolbarbutton-icon {
+#temas_sankara_browser-browser-action .toolbarbutton-icon,
+#librezam_librezam-browser-action .toolbarbutton-icon,
+#_b9db16a4-6edc-47ec-a1f4-b86292ed211d_-browser-action .toolbarbutton-icon {
   -moz-context-properties: fill !important;
 }
 #ublock0_raymondhill_net-browser-action {
@@ -126,6 +131,19 @@
   }
   .toolbarbutton-icon { fill: var(--sk-texto) !important; }
   .toolbarbutton-badge { display: none !important; }
+}
+#librezam_librezam-browser-action {
+  .unified-extensions-item-action-button { list-style-image: url("icones/musica.svg") !important; }
+  .toolbarbutton-icon { fill: var(--sk-texto) !important; }
+}
+#_b9db16a4-6edc-47ec-a1f4-b86292ed211d_-browser-action {
+  .unified-extensions-item-action-button {
+    list-style-image: url("icones/baixar-video.svg") !important;
+    /* Sem vídeo para baixar nesta página: apagado */
+    &[style*="-grey"] .toolbarbutton-icon { fill: var(--sk-texto2) !important; opacity: .6; }
+  }
+  .toolbarbutton-icon { fill: var(--sk-texto) !important; }
+  .toolbarbutton-badge { background-color: var(--sk-destaque) !important; color: var(--sk-sobre) !important; box-shadow: none !important; }
 }
 #temas_sankara_browser-browser-action {
   .unified-extensions-item-action-button {
@@ -245,5 +263,60 @@ menupopup, panel { --panel-border-radius: 12px; }
 
 /* Menu Ajuda: sem opinião para a Mozilla nem divulgação. Denunciar site enganoso fica. */
 :is(#feedbackPage, #appMenu_feedbackPage, #menu_referralsPage, #appMenu_menu_referralsPage, #appMenu-referrals-button, #helpSwitchDevice, #appMenu_helpSwitchDevice, #appMenu-nova-switch-device-promo, #appMenu-nova-switch-device-promo + toolbarseparator) { display: none !important; }
-/* Faixa lateral dos avisos na cor do tema (o motor usa roxo e rosa) */
+/* Avisos nas cores do tema (o motor usa um cinza fixo, com faixa roxa e rosa). O ícone de alerta e o de
+   erro continuam com a cor deles. */
+notification-message.infobar {
+  --info-bar-background-color-configurable: var(--sk-campo) !important;
+  --info-bar-text-color: var(--sk-texto) !important;
+  --message-bar-border-color: var(--sk-aba) !important;
+  background-color: var(--sk-campo) !important; color: var(--sk-texto) !important;
+  &[type="info"] { --message-bar-icon-color: var(--sk-destaque) !important; --icon-color-information: var(--sk-destaque) !important; }
+  .notification-button { background-color: color-mix(in srgb, var(--sk-campo) 86%, var(--sk-texto)) !important; color: var(--sk-texto) !important; }
+  .notification-button:hover { background-color: color-mix(in srgb, var(--sk-campo) 74%, var(--sk-texto)) !important; }
+  .notification-button.primary { background-color: var(--sk-destaque) !important; color: var(--sk-sobre) !important; }
+}
 notification-message.infobar::before { background-image: none !important; background-color: var(--sk-destaque) !important; }
+
+/* ── Traduzir e favoritar: sempre à vista, ao lado do escudo ─── */
+#sankara-traduzir { order: 1; list-style-image: url("icones/traduzir.svg") !important; }
+#sankara-favorito { order: 1; list-style-image: url("icones/estrela.svg") !important; }
+#sankara-favorito[favorito] { list-style-image: url("icones/estrela-cheia.svg") !important; fill: var(--sk-destaque) !important; }
+#sankara-traduzir[translationsactive] { fill: var(--sk-destaque) !important; }
+#sankara-traduzir[sem-uso] .toolbarbutton-icon { opacity: .45; }
+/* Agora moram na barra: saem do campo de endereço */
+#star-button-box, #translations-button { display: none !important; }
+
+/* ── Redes sociais: só existem para quem respondeu que quer ──── */
+#sankara-redes { list-style-image: url("icones/redes.svg") !important; }
+:root:not([sankara-social]) #sankara-redes { display: none !important; }
+/* O botão da lateral do motor e a faixa dele saem; Ctrl+B e Ctrl+H continuam abrindo
+   favoritos e histórico, que também estão no menu */
+#sidebar-button, #sidebar-main, sidebar-main, #sidebar-launcher-splitter { display: none !important; }
+#sankara-social { order: -1; background: var(--sk-janela); color: var(--sk-texto); }
+#sankara-social .trilho { width: 48px; padding: 6px 0; gap: 4px; align-items: center; }
+#sankara-social .sk-social {
+  appearance: none; margin: 0; padding: 8px; border-radius: 8px; fill: currentColor; -moz-context-properties: fill;
+  &:hover { background: var(--sk-campo); }
+  &:focus-visible { outline: 2px solid var(--sk-destaque); outline-offset: -2px; }
+  > .toolbarbutton-icon { width: 18px; height: 18px; }
+  > .toolbarbutton-text { display: none; }
+}
+#sankara-social .rede { padding: 10px; }
+#sankara-social .rede[aberta] { background: var(--sk-aba); fill: var(--sk-destaque); }
+#sankara-social .area { min-width: 320px; max-width: 60vw; background: var(--sk-pagina); }
+/* Sem espaço ao lado: por cima da página, sem empurrá-la */
+#sankara-social[por-cima] {
+  position: relative; z-index: 3;
+  > .area { position: absolute; inset-block: 0; inset-inline-start: 48px; max-width: calc(100vw - 108px); z-index: 1; box-shadow: 0 0 24px #0008; }
+  > .veu { position: absolute; inset-block: 0; inset-inline-start: 48px; width: calc(100vw - 48px); background: #0006; }
+}
+:root[inDOMFullscreen] #sankara-social { visibility: collapse; }
+#sankara-social .topo { background: var(--sk-janela); padding: 2px 6px 4px 10px; gap: 2px; }
+#sankara-social .titulo { font-weight: 600; margin: 0; }
+#sankara-social .topo .sk-social { padding: 6px; > .toolbarbutton-icon { width: 14px; height: 14px; } }
+#sankara-social .recarregar { list-style-image: url("icones/recarregar.svg"); }
+#sankara-social .sino { list-style-image: url("icones/sino-desligado.svg"); &[ligado] { list-style-image: url("icones/sino.svg"); fill: var(--sk-destaque); } }
+#sankara-social .em-aba { list-style-image: url("icones/em-aba.svg"); }
+#sankara-social .fechar { list-style-image: url("icones/fechar.svg"); }
+#sankara-social .divisor { width: 6px; background: var(--sk-janela); cursor: ew-resize; &:hover { background: var(--sk-aba); } }
+:root:has(#sankara-social[arrastando]) browser { pointer-events: none; }

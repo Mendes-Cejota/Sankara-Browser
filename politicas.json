@@ -63,7 +63,21 @@
         "install_url": "https://addons.mozilla.org/downloads/latest/darkreader/latest.xpi",
         "default_area": "navbar",
         "private_browsing": true
+      },
+      "Librezam@Librezam": {
+        "installation_mode": "allowed",
+        "default_area": "navbar"
+      },
+      "{b9db16a4-6edc-47ec-a1f4-b86292ed211d}": {
+        "installation_mode": "allowed",
+        "default_area": "navbar"
       }
+    },
+    "Extensions": {
+      "Install": [
+        "https://addons.mozilla.org/downloads/latest/librezam/latest.xpi",
+        "https://addons.mozilla.org/downloads/latest/video-downloadhelper/latest.xpi"
+      ]
     }
   }
 }

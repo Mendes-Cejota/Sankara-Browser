@@ -3,15 +3,19 @@
 <link rel="stylesheet" href="painel.css"></head>
 <body>
 <h1>Temas</h1>
-<div id="modo" class="chave" role="radiogroup" aria-label="Claro ou escuro">
-  <button role="radio" data-claro="false">Escuro</button><button role="radio" data-claro="true">Claro</button>
-</div>
 <div id="familias" role="radiogroup" aria-label="Família"></div>
+<div id="modo" class="chave" role="radiogroup" aria-label="Variante"></div>
 <div id="cores" role="radiogroup" aria-label="Cor"></div>
 <p id="nome" aria-live="polite"></p>
 <h2 id="rotulo-video">Vídeo em janela pequena</h2>
 <div id="video" class="chave" role="radiogroup" aria-labelledby="rotulo-video">
   <button role="radio" data-modo="perguntar">Perguntar</button><button role="radio" data-modo="sempre">Sempre</button><button role="radio" data-modo="nunca">Nunca</button>
 </div>
+<h2 id="rotulo-redes">Redes sociais ao lado</h2>
+<div id="redes" role="group" aria-labelledby="rotulo-redes">
+  <button aria-pressed="false" data-rede="instagram" aria-label="Instagram" title="Instagram"></button><button aria-pressed="false" data-rede="tiktok" aria-label="TikTok" title="TikTok"></button><button aria-pressed="false" data-rede="x" aria-label="X" title="X"></button><button aria-pressed="false" data-rede="reddit" aria-label="Reddit" title="Reddit"></button><button aria-pressed="false" data-rede="whatsapp" aria-label="WhatsApp" title="WhatsApp"></button>
+</div>
+<button id="padrao" disabled>Verificando navegador padrão…</button>
+<button id="versao">Procurar atualização do Sankara</button>
 <button id="ajuda">Ajuda do Sankara</button>
 <script src="temas.js"></script><script src="painel.js"></script></body></html>

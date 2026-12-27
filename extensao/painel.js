@@ -1,7 +1,10 @@
 const $ = (id) => document.getElementById(id);
 let atual = pintar(localStorage.getItem("tema"));
 
-const doGrupo = (familia, claro) => TEMAS.filter((t) => t.familia === familia && t.claro === claro);
+// Cada família tem variantes: escuro e claro, ou as próprias (as quatro do Catppuccin)
+const variante = (t) => t.variante ?? (t.claro ? "claro" : "escuro");
+const variantes = (familia) => [...new Set(TEMAS.filter((t) => t.familia === familia).map(variante))];
+const doGrupo = (familia, v) => TEMAS.filter((t) => t.familia === familia && variante(t) === v);
 const marcar = (grupo, vale) => { for (const b of grupo.children) b.setAttribute("aria-checked", String(vale(b))); };
 
 function escolher(t) {
@@ -10,33 +13,44 @@ function escolher(t) {
   browser.storage.local.set({ tema: t.id });
   desenhar();
 }
-// Ao trocar de família ou de claro/escuro, mantém a mesma cor quando ela existe
-function vizinho(familia, claro) {
-  const opcoes = doGrupo(familia, claro);
+// Ao trocar de família ou variante, mantém a mesma cor quando ela existe
+function vizinho(familia, v) {
+  const opcoes = doGrupo(familia, v);
   return opcoes.find((t) => t.cor && t.cor === atual.cor) ?? opcoes.find((t) => t.cor === "azul") ?? opcoes[0];
 }
+// Ao trocar de família, prefere continuar no claro ou no escuro
+function primeira(familia) {
+  const vs = variantes(familia);
+  return vs.find((v) => v === variante(atual)) ?? vs.find((v) => doGrupo(familia, v)[0].claro === atual.claro) ?? vs[0];
+}
 
-for (const b of $("modo").children) b.addEventListener("click", () => {
-  const claro = b.dataset.claro === "true";
-  if (claro !== atual.claro) escolher(vizinho(atual.familia, claro));
-});
 for (const f of FAMILIAS) {
   const b = document.createElement("button");
   b.setAttribute("role", "radio");
   b.dataset.familia = b.textContent = f;
   b.addEventListener("click", () => {
-    if (f !== atual.familia) escolher(vizinho(f, atual.claro) ?? vizinho(f, !atual.claro));
+    if (f !== atual.familia) escolher(vizinho(f, primeira(f)));
   });
   $("familias").append(b);
 }
 
 function desenhar() {
-  marcar($("modo"), (b) => (b.dataset.claro === "true") === atual.claro);
-  for (const b of $("modo").children) b.disabled = !doGrupo(atual.familia, b.dataset.claro === "true").length;
+  const focoModo = document.activeElement?.dataset.variante;
+  $("modo").replaceChildren(...variantes(atual.familia).map((v) => {
+    const b = document.createElement("button");
+    b.setAttribute("role", "radio");
+    b.dataset.variante = v;
+    b.textContent = v[0].toUpperCase() + v.slice(1);
+    b.addEventListener("click", () => v !== variante(atual) && escolher(vizinho(atual.familia, v)));
+    return b;
+  }));
+  marcar($("modo"), (b) => b.dataset.variante === variante(atual));
+  if (focoModo) $("modo").querySelector('[aria-checked="true"]')?.focus();
   marcar($("familias"), (b) => b.dataset.familia === atual.familia);
-  const opcoes = doGrupo(atual.familia, atual.claro);
+  const opcoes = doGrupo(atual.familia, variante(atual));
   const foco = document.activeElement?.dataset.id;
   $("cores").classList.toggle("proprios", !atual.cor);
+  $("cores").classList.toggle("muitas", opcoes.length > 8);
   $("cores").replaceChildren(...opcoes.map((t) => {
     const b = document.createElement("button");
     b.dataset.id = t.id;
@@ -52,7 +66,7 @@ function desenhar() {
   }));
   marcar($("cores"), (b) => b.dataset.id === atual.id);
   if (foco) $("cores").querySelector(`[data-id="${foco}"]`)?.focus();
-  $("nome").textContent = atual.cor ? `${atual.familia} ${atual.claro ? "claro" : "escuro"}, ${atual.cor}` : `${atual.familia}, ${atual.nome}`;
+  $("nome").textContent = atual.cor ? `${atual.familia} ${variante(atual)}, ${atual.cor}` : `${atual.familia}, ${atual.nome}`;
 }
 desenhar();
 browser.storage.local.get("tema").then(({ tema }) => { atual = pintar(tema); desenhar(); });
@@ -79,4 +93,38 @@ browser.sankara.lerVideo().then(marcarVideo);
 $("ajuda").addEventListener("click", async () => {
   await browser.tabs.create({ url: "ajuda.html" });
   window.close();
+});
+
+const mostrarPadrao = (sim) => {
+  const b = $("padrao");
+  b.hidden = sim === null;
+  b.disabled = sim;
+  b.textContent = sim ? "✓ Sankara é o navegador padrão" : "Definir como navegador padrão";
+};
+browser.sankara.padrao().then(mostrarPadrao, () => mostrarPadrao(null));
+$("padrao").addEventListener("click", async () => {
+  $("padrao").disabled = true;
+  const ok = await browser.sankara.definirPadrao();
+  mostrarPadrao(ok);
+  if (!ok) $("padrao").textContent = "Não deu. Use as configurações do sistema";
+});
+$("versao").addEventListener("click", async () => {
+  const b = $("versao");
+  b.disabled = true;
+  b.textContent = "Procurando…";
+  try {
+    const nova = await browser.sankara.procurar();
+    if (nova) return window.close(); // o aviso aparece no navegador
+    b.textContent = "✓ Você já tem a versão mais nova";
+  } catch {
+    b.textContent = "Sem resposta. Confira a internet";
+  }
+  b.disabled = false;
+});
+
+const botoesRedes = [...$("redes").children];
+browser.sankara.lerRedes().then((l) => { for (const b of botoesRedes) b.setAttribute("aria-pressed", l.includes(b.dataset.rede)); });
+for (const b of botoesRedes) b.addEventListener("click", () => {
+  b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true");
+  browser.sankara.gravarRedes(botoesRedes.filter((x) => x.getAttribute("aria-pressed") === "true").map((x) => x.dataset.rede));
 });
